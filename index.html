@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicReport - Choose Your Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .main-container {
+            text-align: center;
+            max-width: 1200px;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .header {
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .description {
+            font-size: 1rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .portal-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .portal-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .portal-card:hover::before {
+            left: 100%;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .portal-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            position: relative;
+            z-index: 2;
+        }
+
+        .citizen-icon {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+
+        .admin-icon {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .portal-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .portal-description {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .portal-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .portal-features li {
+            padding: 0.5rem 0;
+            color: #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .feature-check {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .portal-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .citizen-card .portal-button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+
+        .admin-card .portal-button {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .portal-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer-info {
+            margin-top: 4rem;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .portal-selection {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .portal-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .stats-bar {
+                gap: 1rem;
+            }
+            
+            .stat-item {
+                padding: 0.75rem 1rem;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="logo">🏛️ CivicReport</h1>
+            <p class="subtitle">Smart India Hackathon 2025 - Problem Statement SIH25031</p>
+            <p class="description">
+                Crowdsourced Civic Issue Reporting and Resolution System<br>
+                Empowering communities to build better cities together
+            </p>
+        </header>
+
+        <!-- Statistics Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-number">2,847</span>
+                <span class="stat-label">Issues Reported</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">2,234</span>
+                <span class="stat-label">Issues Resolved</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">78%</span>
+                <span class="stat-label">Success Rate</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">5.2</span>
+                <span class="stat-label">Days Avg Response</span>
+            </div>
+        </div>
+
+        <!-- Portal Selection -->
+        <div class="portal-selection">
+            <!-- Citizen Portal -->
+            <a href="civic-report-prototype.html" class="portal-card citizen-card" style="text-decoration: none; color: inherit;">
+                <div class="portal-icon citizen-icon">👥</div>
+                <h2 class="portal-title">Citizen Portal</h2>
+                <p class="portal-description">
+                    Report civic issues in your community and track their resolution progress in real-time.
+                </p>
+                <ul class="portal-features">
+                    <li><span class="feature-check">✓</span> Report issues with photos & GPS</li>
+                    <li><span class="feature-check">✓</span> Track report status in real-time</li>
+                    <li><span class="feature-check">✓</span> Receive instant notifications</li>
+                    <li><span class="feature-check">✓</span> View community statistics</li>
+                    <li><span class="feature-check">✓</span> Mobile-friendly interface</li>
+                </ul>
+                <div class="portal-button">
+                    Access Citizen Portal
+                </div>
+            </a>
+
+            <!-- Admin Portal -->
+            <a href="admin-dashboard-prototype.html" class="portal-card admin-card" style="text-decoration: none; color: inherit;">
+                <div class="portal-icon admin-icon">🏛️</div>
+                <h2 class="portal-title">Admin Portal</h2>
+                <p class="portal-description">
+                    Municipal staff portal for managing, assigning, and resolving civic issues efficiently.
+                </p>
+                <ul class="portal-features">
+                    <li><span class="feature-check">✓</span> Manage all citizen reports</li>
+                    <li><span class="feature-check">✓</span> Assign issues to departments</li>
+                    <li><span class="feature-check">✓</span> Update status & communicate</li>
+                    <li><span class="feature-check">✓</span> Generate analytics & reports</li>
+                    <li><span class="feature-check">✓</span> Department coordination tools</li>
+                </ul>
+                <div class="portal-button">
+                    Access Admin Portal
+                </div>
+            </a>
+        </div>
+
+        <!-- Footer Information -->
+        <footer class="footer-info">
+            <p>🏆 Built for Smart India Hackathon 2025</p>
+            <p>Government of Jharkhand | Department of Higher and Technical Education</p>
+            <p>Making communities better, one report at a time</p>
+        </footer>
+    </div>
+
+    <script>
+        // Add loading animation for stat numbers on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const finalValue = stat.textContent;
+                stat.textContent = '0';
+                
+                setTimeout(() => {
+                    if (finalValue.includes('%')) {
+                        animateNumber(stat, 0, parseInt(finalValue), '%');
+                    } else if (finalValue.includes('.')) {
+                        animateNumber(stat, 0, parseFloat(finalValue), '');
+                    } else {
+                        animateNumber(stat, 0, parseInt(finalValue.replace(',', '')), '');
+                    }
+                }, 500);
+            });
+        });
+
+        function animateNumber(element, start, end, suffix) {
+            const duration = 2000;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const current = start + (end - start) * easeOutQuart(progress);
+                
+                if (suffix === '%') {
+                    element.textContent = Math.floor(current) + suffix;
+                } else if (end > 1000) {
+                    element.textContent = Math.floor(current).toLocaleString();
+                } else if (end < 10) {
+                    element.textContent = current.toFixed(1);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        function easeOutQuart(t) {
+            return 1 - (--t) * t * t * t;
+        }
+
+        // Add click feedback
+        document.querySelectorAll('.portal-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Add ripple effect
+                const rect = this.getBoundingClientRect();
+                const ripple = document.createElement('div');
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${x}px;
+                    top: ${y}px;
+                    background: rgba(255, 255, 255, 0.3);
+                    border-radius: 50%;
+                    transform: scale(0);
+                    animation: ripple 0.6s linear;
+                    pointer-events: none;
+                `;
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicReport - Report Issues, Build Better Communities</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        .features {
+            padding: 4rem 0;
+            background: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .report-section {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            padding: 4rem 0;
+        }
+
+        .report-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: #f8f9ff;
+        }
+
+        .status-tracker {
+            background: white;
+            padding: 4rem 0;
+        }
+
+        .status-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .status-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .status-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-circle.active {
+            background: #ff6b6b;
+        }
+
+        .status-line {
+            width: 100px;
+            height: 2px;
+            background: #ddd;
+            margin: 0 1rem;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .recent-reports {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+
+        .report-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-info h4 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-progress {
+            background: #cce5ff;
+            color: #0066cc;
+        }
+
+        .status-resolved {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .footer {
+            background: #333;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .status-steps {
+                flex-direction: column;
+            }
+            
+            .status-line {
+                width: 2px;
+                height: 50px;
+                margin: 0.5rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">CivicReport</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#report">Report Issue</a></li>
+                <li><a href="#track">Track Status</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="#" class="btn btn-outline">Login</a>
+                <a href="#" class="btn btn-primary">Sign Up</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Report Issues, Build Better Communities</h1>
+            <p>Help your local government identify and resolve civic issues quickly and efficiently. Your voice matters!</p>
+            <div class="hero-buttons">
+                <a href="#report" class="btn btn-primary btn-large">Report an Issue</a>
+                <a href="#track" class="btn btn-outline btn-large">Track My Reports</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Easy Reporting</h3>
+                    <p>Snap a photo, add location, and describe the issue. Submit reports in under 2 minutes.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h3>GPS Location</h3>
+                    <p>Automatic location detection ensures issues are reported to the right department quickly.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Real-time Updates</h3>
+                    <p>Get notified when your report is acknowledged, in progress, and resolved.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Track Progress</h3>
+                    <p>Monitor all your reports and see community-wide statistics and improvements.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Report Form Section -->
+    <section class="report-section" id="report">
+        <div class="container">
+            <h2 class="section-title">Report a Civic Issue</h2>
+            <div class="report-form">
+                <form>
+                    <div class="form-group">
+                        <label for="issue-type">Issue Category</label>
+                        <select id="issue-type" class="form-control">
+                            <option value="">Select issue type</option>
+                            <option value="pothole">Road/Pothole</option>
+                            <option value="streetlight">Street Lighting</option>
+                            <option value="waste">Waste Management</option>
+                            <option value="water">Water Supply</option>
+                            <option value="drainage">Drainage/Sewage</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" class="form-control" rows="4" placeholder="Describe the issue in detail..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Upload Photo</label>
+                        <div class="upload-area">
+                            <div style="font-size: 2rem; margin-bottom: 1rem;">📷</div>
+                            <p>Click to upload or drag and drop</p>
+                            <small>Maximum file size: 5MB</small>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large" style="width: 100%;">Submit Report</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Status Tracker Section -->
+    <section class="status-tracker" id="track">
+        <div class="container">
+            <h2 class="section-title">Track Your Report Status</h2>
+            <div class="status-steps">
+                <div class="status-step">
+                    <div class="status-circle active">1</div>
+                    <h4>Submitted</h4>
+                    <p>Report received</p>
+                </div>
+                <div class="status-line"></div>
+                <div class="status-step">
+                    <div class="status-circle active">2</div>
+                    <h4>Acknowledged</h4>
+                    <p>Assigned to department</p>
+                </div>
+                <div class="status-line"></div>
+                <div class="status-step">
+                    <div class="status-circle">3</div>
+                    <h4>In Progress</h4>
+                    <p>Work in progress</p>
+                </div>
+                <div class="status-line"></div>
+                <div class="status-step">
+                    <div class="status-circle">4</div>
+                    <h4>Resolved</h4>
+                    <p>Issue fixed</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3>2,847</h3>
+                    <p>Issues Reported</p>
+                </div>
+                <div class="stat-item">
+                    <h3>2,234</h3>
+                    <p>Issues Resolved</p>
+                </div>
+                <div class="stat-item">
+                    <h3>78%</h3>
+                    <p>Resolution Rate</p>
+                </div>
+                <div class="stat-item">
+                    <h3>5.2</h3>
+                    <p>Days Avg Response</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Reports Section -->
+    <section class="recent-reports">
+        <div class="container">
+            <h2 class="section-title">Recent Community Reports</h2>
+            
+            <div class="report-card">
+                <div class="report-info">
+                    <h4>Pothole on Main Street</h4>
+                    <div class="report-meta">
+                        📍 Main Street, Downtown • 2 hours ago • Road Department
+                    </div>
+                </div>
+                <span class="status-badge status-progress">In Progress</span>
+            </div>
+            
+            <div class="report-card">
+                <div class="report-info">
+                    <h4>Broken Street Light</h4>
+                    <div class="report-meta">
+                        📍 Park Avenue • 5 hours ago • Electrical Department
+                    </div>
+                </div>
+                <span class="status-badge status-pending">Pending</span>
+            </div>
+            
+            <div class="report-card">
+                <div class="report-info">
+                    <h4>Overflowing Garbage Bin</h4>
+                    <div class="report-meta">
+                        📍 City Center • 1 day ago • Waste Management
+                    </div>
+                </div>
+                <span class="status-badge status-resolved">Resolved</span>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="#" class="btn btn-primary">View All Reports</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 CivicReport. Making communities better, one report at a time.</p>
+            <p>Built for Smart India Hackathon 2025 | Problem Statement SIH25031</p>
+        </div>
+    </footer>
+
+    <script>
+        // Simple JavaScript for demo functionality
+        document.querySelector('.upload-area').addEventListener('click', function() {
+            alert('Photo upload functionality will be implemented in the mobile app!');
+        });
+
+        // Form submission simulation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Report submitted successfully! You will receive updates via notifications.');
+        });
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicReport Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f6fa;
+            color: #333;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .admin-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 80px;
+            width: 250px;
+            height: calc(100vh - 80px);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            padding: 2rem 0;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s;
+            gap: 1rem;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: #333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-info p {
+            color: #666;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-pending { background: #ffc107; }
+        .stat-progress { background: #007bff; }
+        .stat-resolved { background: #28a745; }
+        .stat-total { background: #6f42c1; }
+
+        .content-section {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .reports-table th,
+        .reports-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .reports-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .reports-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-acknowledged {
+            background: #cce5ff;
+            color: #0066cc;
+        }
+
+        .status-progress {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-resolved {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .priority-high {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .priority-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .priority-low {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .report-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-buttons button {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .report-details img {
+            max-width: 100%;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .reports-table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-logo">CivicReport Admin</div>
+        <div class="admin-user">
+            <span>Welcome, Municipal Officer</span>
+            <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">👤</div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="#dashboard" class="active">📊 Dashboard</a></li>
+            <li><a href="#reports">📋 All Reports</a></li>
+            <li><a href="#pending">⏳ Pending Reviews</a></li>
+            <li><a href="#progress">🔄 In Progress</a></li>
+            <li><a href="#resolved">✅ Resolved</a></li>
+            <li><a href="#analytics">📈 Analytics</a></li>
+            <li><a href="#departments">🏛️ Departments</a></li>
+            <li><a href="#users">👥 Users</a></li>
+            <li><a href="#settings">⚙️ Settings</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1 class="page-title">Dashboard Overview</h1>
+            <div>
+                <button class="btn btn-primary">📥 Export Reports</button>
+                <button class="btn btn-success">➕ Manual Entry</button>
+            </div>
+        </div>
+
+        <!-- Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>47</h3>
+                    <p>Pending Reports</p>
+                </div>
+                <div class="stat-icon stat-pending">⏳</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>23</h3>
+                    <p>In Progress</p>
+                </div>
+                <div class="stat-icon stat-progress">🔄</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>156</h3>
+                    <p>Resolved Today</p>
+                </div>
+                <div class="stat-icon stat-resolved">✅</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>2,847</h3>
+                    <p>Total Reports</p>
+                </div>
+                <div class="stat-icon stat-total">📊</div>
+            </div>
+        </div>
+
+        <!-- Recent Reports Section -->
+        <div class="content-section">
+            <div class="section-header">
+                <h2>Recent Reports</h2>
+                <button class="btn btn-primary">View All</button>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filters">
+                <select class="filter-select">
+                    <option value="">All Categories</option>
+                    <option value="road">Road/Pothole</option>
+                    <option value="lighting">Street Lighting</option>
+                    <option value="waste">Waste Management</option>
+                    <option value="water">Water Supply</option>
+                    <option value="drainage">Drainage</option>
+                </select>
+                <select class="filter-select">
+                    <option value="">All Priorities</option>
+                    <option value="high">High Priority</option>
+                    <option value="medium">Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                </select>
+                <select class="filter-select">
+                    <option value="">All Departments</option>
+                    <option value="roads">Roads Department</option>
+                    <option value="electrical">Electrical Department</option>
+                    <option value="waste">Waste Management</option>
+                    <option value="water">Water Department</option>
+                </select>
+                <button class="btn btn-primary">🔍 Filter</button>
+            </div>
+
+            <!-- Reports Table -->
+            <table class="reports-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Image</th>
+                        <th>Issue</th>
+                        <th>Location</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Reported</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>#2847</td>
+                        <td><img src="https://via.placeholder.com/50x50/ff6b6b/fff?text=📸" alt="Report" class="report-image" onclick="viewReport('2847')"></td>
+                        <td>Large pothole causing traffic issues</td>
+                        <td>Main Street, Downtown</td>
+                        <td>Road</td>
+                        <td class="priority-high">High</td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td>2 hours ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success" onclick="acknowledgeReport('2847')">Accept</button>
+                                <button class="btn btn-warning" onclick="assignReport('2847')">Assign</button>
+                                <button class="btn btn-primary" onclick="viewReport('2847')">View</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#2846</td>
+                        <td><img src="https://via.placeholder.com/50x50/667eea/fff?text=💡" alt="Report" class="report-image" onclick="viewReport('2846')"></td>
+                        <td>Street light not working</td>
+                        <td>Park Avenue, Sector 7</td>
+                        <td>Lighting</td>
+                        <td class="priority-medium">Medium</td>
+                        <td><span class="status-badge status-acknowledged">Acknowledged</span></td>
+                        <td>5 hours ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-warning" onclick="assignReport('2846')">Assign</button>
+                                <button class="btn btn-primary" onclick="viewReport('2846')">View</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#2845</td>
+                        <td><img src="https://via.placeholder.com/50x50/28a745/fff?text=🗑️" alt="Report" class="report-image" onclick="viewReport('2845')"></td>
+                        <td>Overflowing garbage bin</td>
+                        <td>City Center Mall</td>
+                        <td>Waste</td>
+                        <td class="priority-low">Low</td>
+                        <td><span class="status-badge status-progress">In Progress</span></td>
+                        <td>1 day ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success" onclick="resolveReport('2845')">Resolve</button>
+                                <button class="btn btn-primary" onclick="viewReport('2845')">View</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#2844</td>
+                        <td><img src="https://via.placeholder.com/50x50/ffc107/fff?text=💧" alt="Report" class="report-image" onclick="viewReport('2844')"></td>
+                        <td>Water leakage from main pipe</td>
+                        <td>Residential Area, Block C</td>
+                        <td>Water</td>
+                        <td class="priority-high">High</td>
+                        <td><span class="status-badge status-resolved">Resolved</span></td>
+                        <td>2 days ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary" onclick="viewReport('2844')">View</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Quick Actions Section -->
+        <div class="content-section">
+            <div class="section-header">
+                <h2>Quick Actions</h2>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <button class="btn btn-primary" style="padding: 1rem;">📊 Generate Report</button>
+                <button class="btn btn-success" style="padding: 1rem;">📧 Send Notifications</button>
+                <button class="btn btn-warning" style="padding: 1rem;">👥 Assign Batch</button>
+                <button class="btn btn-danger" style="padding: 1rem;">🚨 Emergency Alert</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Report Detail Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Report Details</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="report-details">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div><strong>Report ID:</strong> #2847</div>
+                    <div><strong>Status:</strong> <span class="status-badge status-pending">Pending</span></div>
+                    <div><strong>Priority:</strong> <span class="priority-high">High</span></div>
+                    <div><strong>Category:</strong> Road/Pothole</div>
+                    <div><strong>Reported By:</strong> John Doe</div>
+                    <div><strong>Date:</strong> Sept 5, 2025 10:30 AM</div>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Location:</strong> Main Street, Downtown (Lat: 28.6139, Long: 77.2090)
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Description:</strong><br>
+                    Large pothole has formed on Main Street causing significant traffic disruption. Multiple vehicles have been damaged. This needs immediate attention as it's a major safety hazard.
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Photo Evidence:</strong><br>
+                    <img src="https://via.placeholder.com/400x300/ff6b6b/fff?text=Pothole+Image" alt="Pothole" style="max-width: 100%; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Assign to Department:</strong>
+                    <select class="filter-select" style="margin-left: 1rem;">
+                        <option value="">Select Department</option>
+                        <option value="roads">Roads & Infrastructure</option>
+                        <option value="maintenance">General Maintenance</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Add Comments:</strong><br>
+                    <textarea style="width: 100%; padding: 0.5rem; margin-top: 0.5rem; border: 1px solid #ddd; border-radius: 5px;" rows="3" placeholder="Add internal comments or update notes..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button class="btn btn-success">✅ Acknowledge</button>
+                    <button class="btn btn-warning">👥 Assign</button>
+                    <button class="btn btn-primary">🔄 Update Status</button>
+                    <button class="btn btn-danger">❌ Reject</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Functions
+        function viewReport(reportId) {
+            document.getElementById('reportModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        // Action Functions
+        function acknowledgeReport(reportId) {
+            alert(`Report #${reportId} has been acknowledged and assigned to the appropriate department.`);
+        }
+
+        function assignReport(reportId) {
+            alert(`Assignment dialog for Report #${reportId} would open here.`);
+        }
+
+        function resolveReport(reportId) {
+            alert(`Report #${reportId} has been marked as resolved.`);
+        }
+
+        // Sidebar Navigation
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.sidebar-menu a').forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Update page title based on selection
+                const pageTitle = document.querySelector('.page-title');
+                const linkText = this.textContent.trim();
+                pageTitle.textContent = linkText.split(' ').slice(1).join(' ') || 'Dashboard Overview';
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('reportModal');
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const stats = document.querySelectorAll('.stat-info h3');
+            stats.forEach(stat => {
+                if (Math.random() > 0.7) {
+                    const currentValue = parseInt(stat.textContent.replace(',', ''));
+                    const change = Math.random() > 0.5 ? 1 : -1;
+                    const newValue = Math.max(0, currentValue + change);
+                    stat.textContent = newValue.toLocaleString();
+                }
+            });
+        }, 10000);
+    </script>
+</body>
+</html>
